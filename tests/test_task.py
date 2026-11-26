@@ -115,3 +115,10 @@ def test_task_string_completed():
     task = Task(1, "Study", completed=True)
 
     assert str(task) == "[1] Study - Completed"
+
+
+def test_intentional_ci_failure():
+    # Intentionally fail to demonstrate CI build prevention
+    task = Task(1, "CI Failure Demo")
+
+    assert task.completed is True
