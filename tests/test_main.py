@@ -185,7 +185,6 @@ def test_main_empty_title(monkeypatch, tmp_path, capsys):
     assert "Task title cannot be empty" in output
     assert TaskStorage().load_tasks() == []
 
-
 def test_main_keep_existing_fields(monkeypatch, tmp_path):
     # Test keeping existing fields when updates are blank
     monkeypatch.chdir(tmp_path)
@@ -201,7 +200,6 @@ def test_main_keep_existing_fields(monkeypatch, tmp_path):
 
     assert tasks[0].title == "Study"
     assert tasks[0].description == "Review notes"
-
 
 def test_main_next_id_after_loading(monkeypatch, tmp_path):
     # Test assigning the next ID after loading saved tasks
@@ -220,7 +218,6 @@ def test_main_next_id_after_loading(monkeypatch, tmp_path):
     assert len(tasks) == 3
     assert tasks[2].task_id == 3
 
-
 def test_main_file_save_error(monkeypatch, tmp_path, capsys):
     # Test handling an operating system error while saving
     monkeypatch.chdir(tmp_path)
@@ -236,3 +233,34 @@ def test_main_file_save_error(monkeypatch, tmp_path, capsys):
 
     assert "File error:" in output
     assert "Simulated disk error" in output
+
+def test_display_tasks_summary(capsys):
+    # Test displaying the summary with existing tasks
+    manager = TaskManager()
+
+    manager.add_task("Study", "Review notes")
+    manager.add_task("Homework", "Finish assignment")
+    manager.add_task("Laundry", "Wash clothes")
+
+    manager.complete_task(2)
+
+    display_tasks(manager)
+    output = capsys.readouterr().out
+
+    assert "--- Task Summary ---" in output
+    assert "Total Tasks: 3" in output
+    assert "Completed Tasks: 1" in output
+    assert "Pending Tasks: 2" in output
+
+def test_display_tasks_empty_summary(capsys):
+    # Test displaying the summary when no tasks exist
+    manager = TaskManager()
+
+    display_tasks(manager)
+    output = capsys.readouterr().out
+
+    assert "No tasks available." in output
+    assert "--- Task Summary ---" in output
+    assert "Total Tasks: 0" in output
+    assert "Completed Tasks: 0" in output
+    assert "Pending Tasks: 0" in output

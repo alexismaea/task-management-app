@@ -173,3 +173,99 @@ def test_task_ids_not_reused():
     new_task = manager.add_task("Laundry")
 
     assert new_task.task_id == 3
+
+def test_task_summary_empty():
+    # Test the summary when no tasks exist
+    manager = TaskManager()
+
+    summary = manager.get_task_summary()
+
+    assert summary["total"] == 0
+    assert summary["completed"] == 0
+    assert summary["pending"] == 0
+
+def test_task_summary_all_pending():
+    # Test the summary when all tasks are pending
+    manager = TaskManager()
+
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    summary = manager.get_task_summary()
+
+    assert summary["total"] == 3
+    assert summary["completed"] == 0
+    assert summary["pending"] == 3
+
+def test_task_summary_all_completed():
+    # Test the summary when all tasks are completed
+    manager = TaskManager()
+
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(1)
+    manager.complete_task(2)
+    manager.complete_task(3)
+
+    summary = manager.get_task_summary()
+
+    assert summary["total"] == 3
+    assert summary["completed"] == 3
+    assert summary["pending"] == 0
+
+def test_task_summary_mixed_statuses():
+    # Test the summary with pending and completed tasks
+    manager = TaskManager()
+
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(2)
+
+    summary = manager.get_task_summary()
+
+    assert summary["total"] == 3
+    assert summary["completed"] == 1
+    assert summary["pending"] == 2
+
+def test_task_summary_after_deletion():
+    # Test that the summary reflects a deleted task
+    manager = TaskManager()
+
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(2)
+    manager.delete_task(2)
+
+    summary = manager.get_task_summary()
+
+    assert summary["total"] == 2
+    assert summary["completed"] == 0
+    assert summary["pending"] == 2
+
+def test_task_summary_after_completion():
+    # Test that the summary reflects a task status change
+    manager = TaskManager()
+
+    manager.add_task("Study")
+    manager.add_task("Homework")
+
+    summary_before = manager.get_task_summary()
+
+    assert summary_before["total"] == 2
+    assert summary_before["completed"] == 0
+    assert summary_before["pending"] == 2
+
+    manager.complete_task(1)
+
+    summary_after = manager.get_task_summary()
+
+    assert summary_after["total"] == 2
+    assert summary_after["completed"] == 1
+    assert summary_after["pending"] == 1

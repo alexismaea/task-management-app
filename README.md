@@ -1,3 +1,4 @@
+
 # Task Management Application
 
 ## Project Overview
@@ -5,12 +6,14 @@
 This project is a Python-based command-line Task Management
 Application developed for the CS 333 Final Project.
 
-The application allows users to manage tasks and stores task
-information persistently using a JSON file.
+The application allows users to manage tasks, view summary
+statistics, and store task information persistently using
+a JSON file.
 
 The project demonstrates software testing and DevOps practices,
-including automated testing, code coverage, continuous
-integration, automated builds, and automated deployment.
+including automated testing, Test-Driven Development (TDD),
+code coverage, continuous integration, automated builds,
+and automated deployment.
 
 ## Features
 
@@ -19,6 +22,7 @@ integration, automated builds, and automated deployment.
 - Update task titles and descriptions
 - Mark tasks as completed
 - Delete tasks
+- View a summary of total, completed, and pending tasks
 - Save and load tasks using JSON storage
 
 ## Technologies Used
@@ -62,16 +66,18 @@ task-management-app/
   connects the application components.
 - `task.py` - Defines the Task class and individual task operations.
 - `task_manager.py` - Manages task creation, retrieval, updates,
-  completion, and deletion.
+  completion, deletion, and summary statistics.
 - `storage.py` - Handles saving and loading tasks using JSON storage.
 - `requirements.txt` - Lists the required project dependencies.
 
 ### Testing Files
 
 - `test_task.py` - Unit tests for the Task class.
-- `test_task_manager.py` - Unit tests for the TaskManager class.
+- `test_task_manager.py` - Unit tests for the TaskManager class,
+  including task operations and summary statistics.
 - `test_storage.py` - Unit tests for the TaskStorage class.
-- `test_main.py` - Unit tests for the command-line interface.
+- `test_main.py` - Unit tests for the command-line interface,
+  including the display of task summary statistics.
 - `test_integration.py` - Integration tests that verify how
   application components work together.
 
@@ -90,6 +96,8 @@ Clone the repository:
 git clone https://github.com/alexismaea/task-management-app.git
 cd task-management-app
 ```
+
+Access to the repository is required because it is private.
 
 Create a Python virtual environment:
 
@@ -136,6 +144,49 @@ file when tasks are added, updated, completed, or deleted.
 
 Previously saved tasks are loaded when the application starts.
 
+### Task Summary
+
+The Task Summary feature displays the total number of tasks,
+the number of completed tasks, and the number of pending tasks.
+
+The summary is displayed when viewing tasks and when the
+task list is displayed before updating, completing, or
+deleting a task.
+
+For example, selecting option 2 to view tasks may display
+the following output:
+
+```text
+--- Your Tasks ---
+[1] Study for Final Exam - Pending
+    Description: Review lecture notes
+[2] Complete CS 333 Project - Completed
+    Description: Finish final project demonstration
+[3] Laundry - Pending
+    Description: Wash clothes
+
+--- Task Summary ---
+Total Tasks: 3
+Completed Tasks: 1
+Pending Tasks: 2
+```
+
+When no tasks are available, the application displays:
+
+```text
+No tasks available.
+
+--- Task Summary ---
+Total Tasks: 0
+Completed Tasks: 0
+Pending Tasks: 0
+```
+
+The summary statistics are calculated dynamically from the
+current task list. This ensures that the statistics reflect
+task creation, completion, and deletion without requiring
+additional information to be stored in the JSON file.
+
 ## Running All Tests
 
 Run all unit and integration tests:
@@ -154,7 +205,18 @@ python -m pytest tests/test_task.py tests/test_task_manager.py tests/test_storag
 
 The unit tests verify individual application components,
 including normal functionality, edge cases, invalid inputs,
-and error handling.
+error handling, and task summary calculations.
+
+The Task Summary unit tests verify the following scenarios:
+
+1. Calculating summary statistics when no tasks exist.
+2. Calculating summary statistics when all tasks are pending.
+3. Calculating summary statistics when all tasks are completed.
+4. Calculating summary statistics with mixed task statuses.
+5. Updating summary statistics after deleting a task.
+6. Updating summary statistics after completing a task.
+7. Displaying summary statistics when tasks exist.
+8. Displaying summary statistics when no tasks exist.
 
 ## Running Integration Tests
 
@@ -190,29 +252,166 @@ in a web browser.
 
 ## Current Testing Results
 
+The following results were obtained after implementing and
+locally testing the Task Summary feature for version 1.1.0.
+
 | Test Category | Number of Tests | Result |
 |---|---:|---|
 | Task unit tests | 12 | Passed |
-| TaskManager unit tests | 19 | Passed |
+| TaskManager unit tests | 25 | Passed |
 | TaskStorage unit tests | 10 | Passed |
-| Main application unit tests | 16 | Passed |
-| Total unit tests | 57 | Passed |
+| Main application unit tests | 18 | Passed |
+| Total unit tests | 65 | Passed |
 | Integration tests | 5 | Passed |
-| Total automated tests | 62 | Passed |
+| Total automated tests | 70 | Passed |
+
+All 70 automated tests passed successfully, including the
+eight new unit tests introduced for the Task Summary feature.
+
+All 62 original automated tests also continued to pass,
+demonstrating that no regressions were detected by the
+existing test suite.
 
 ### Code Coverage Results
 
-| Application File | Statement Coverage |
+| Application File | Statements | Missed | Statement Coverage |
+|---|---:|---:|---:|
+| main.py | 73 | 1 | 99% |
+| storage.py | 16 | 0 | 100% |
+| task.py | 21 | 0 | 100% |
+| task_manager.py | 44 | 0 | 100% |
+| Total | 154 | 1 | 99.35% |
+
+| Coverage Requirement | Percentage |
 |---|---:|
-| main.py | 99% |
-| storage.py | 100% |
-| task.py | 100% |
-| task_manager.py | 100% |
-| Total coverage | 99.31% |
 | Required minimum coverage | 75% |
+| Achieved unit test coverage | 99.35% |
 
 The application exceeds the minimum required unit test
 coverage of 75%.
+
+The only uncovered statement is line 111 in `main.py`,
+which is the direct application entry point. The main
+function is tested separately through the unit tests.
+
+An additional nine executable statements were introduced
+with the Task Summary feature, and all nine statements
+are covered by the updated unit test suite.
+
+## Test-Driven Development
+
+Test-Driven Development (TDD) was used to implement the
+Task Summary feature for version 1.1.0.
+
+The development process followed the Red-Green-Refactor
+cycle.
+
+### Red Phase
+
+Eight new unit tests were written before implementing
+the Task Summary feature.
+
+Six tests were added to `test_task_manager.py` to verify
+the calculation of summary statistics.
+
+Two tests were added to `test_main.py` to verify the
+display of summary statistics in the command-line interface.
+
+The new tests initially failed because the summary
+calculation and display functionality had not yet been
+implemented.
+
+The initial test results were:
+
+```text
+8 failed, 62 passed
+```
+
+All original tests continued to pass.
+
+### Green Phase
+
+The `get_task_summary()` method was implemented in
+`task_manager.py` to calculate the total, completed,
+and pending task counts.
+
+The `display_tasks()` function in `main.py` was updated
+to display the summary statistics, including when the
+task list is empty.
+
+After implementing the feature, the entire automated
+test suite was executed again.
+
+The updated test results were:
+
+```text
+70 passed
+```
+
+All eight new tests and all 62 original tests passed.
+
+Unit test statement coverage also increased from 99.31%
+to 99.35%.
+
+### Refactor Phase
+
+The implementation was reviewed for readability,
+maintainability, efficiency, and separation of concerns.
+
+The summary calculation was kept within the TaskManager
+class, while the command-line interface remained
+responsible for displaying the results.
+
+The implementation calculates the total number of tasks,
+counts completed tasks, and determines the number of
+pending tasks by subtracting the completed count from
+the total count.
+
+This avoids maintaining unnecessary separate counters
+or modifying the existing JSON storage structure.
+
+No additional refactoring was necessary after reviewing
+the implementation.
+
+### TDD Results
+
+| Development Phase | Passed Tests | Failed Tests |
+|---|---:|---:|
+| Before adding new tests | 62 | 0 |
+| Red phase | 62 | 8 |
+| Green phase | 70 | 0 |
+| Refactor review | 70 | 0 |
+
+This process demonstrated how automated tests can guide
+the implementation of new functionality while protecting
+existing application behavior.
+
+## Manual Verification
+
+After completing automated testing, the Task Summary
+feature was manually verified through the command-line
+interface.
+
+Manual testing was performed in a separate temporary
+directory to avoid modifying existing application data.
+
+The following scenarios were successfully verified:
+
+| Testing Scenario | Total Tasks | Completed | Pending | Result |
+|---|---:|---:|---:|---|
+| View an empty task list | 0 | 0 | 0 | Passed |
+| Add three tasks | 3 | 0 | 3 | Passed |
+| Complete a task | 3 | 1 | 2 | Passed |
+| Update a task | 3 | 1 | 2 | Passed |
+| Delete a pending task | 2 | 1 | 1 | Passed |
+| Restart the application | 2 | 1 | 1 | Passed |
+| Delete a completed task | 1 | 0 | 1 | Passed |
+
+All seven manual verification scenarios passed.
+
+The results confirmed that summary statistics are
+updated correctly after task operations and recalculated
+from persistent JSON data when the application restarts.
 
 ## Continuous Integration
 
@@ -286,7 +485,7 @@ Automated deployment is implemented using GitHub Actions
 through the `.github/workflows/release.yml` workflow.
 
 The deployment workflow is triggered when a version tag,
-such as `v1.0.0`, is pushed to GitHub.
+such as `v1.0.0` or `v1.1.0`, is pushed to GitHub.
 
 The deployment workflow automatically:
 
@@ -305,6 +504,18 @@ git tag -a v1.0.0 -m "Initial release of Task Management Application"
 git push origin v1.0.0
 ```
 
+The updated application containing the Task Summary
+feature is planned for release as version 1.1.0.
+
+After committing the updated feature and verifying that
+the continuous integration workflow passes, the new
+release can be created using the following commands:
+
+```bash
+git tag -a v1.1.0 -m "Add Task Summary feature"
+git push origin v1.1.0
+```
+
 Pushing the version tag automatically triggers the deployment
 workflow without requiring a manual application build or
 manual executable upload.
@@ -314,6 +525,9 @@ manual executable upload.
 The application is available through GitHub Releases:
 
 https://github.com/alexismaea/task-management-app/releases
+
+Access to the private repository is required to download
+the released application.
 
 To download and run the application:
 
@@ -328,6 +542,59 @@ and published using the automated deployment workflow.
 The released executable was downloaded and manually tested
 to verify task creation, viewing, updating, completion,
 deletion, and persistent JSON storage.
+
+The updated version, `v1.1.0`, has been developed and
+locally verified and is pending automated deployment
+and release executable verification.
+
+## Version History
+
+### Version 1.0.0 - Initial Release
+
+- Implemented the core Task Management Application.
+- Added task creation, viewing, updating, completion,
+  and deletion.
+- Implemented persistent JSON storage.
+- Created 57 unit tests and five integration tests.
+- Successfully passed all 62 automated tests.
+- Achieved 99.31% unit test statement coverage.
+- Implemented continuous integration using GitHub Actions.
+- Implemented automated builds using PyInstaller.
+- Demonstrated build failure prevention using an
+  intentional failing unit test.
+- Implemented automated deployment using GitHub Releases.
+- Published and manually verified the Windows executable.
+
+### Version 1.1.0 - Task Summary Feature (Pending Release)
+
+- Added summary statistics for total, completed, and
+  pending tasks.
+- Implemented the Task Summary feature using
+  Test-Driven Development.
+- Added six TaskManager unit tests.
+- Added two command-line interface unit tests.
+- Increased the total number of unit tests from 57 to 65.
+- Retained all five integration tests.
+- Successfully passed all 70 automated tests locally.
+- Increased unit test statement coverage to 99.35%.
+- Successfully completed all seven manual verification
+  scenarios.
+- Preserved existing application functionality and
+  JSON storage compatibility.
+- Pending automated deployment and release verification.
+
+### Version Comparison
+
+| Metric | Version 1.0.0 | Version 1.1.0 |
+|---|---:|---:|
+| Menu options | 6 | 6 |
+| Task Summary feature | No | Yes |
+| Unit tests | 57 | 65 |
+| Integration tests | 5 | 5 |
+| Total automated tests | 62 | 70 |
+| Statement coverage | 99.31% | 99.35% |
+| Minimum required coverage | 75% | 75% |
+| Release status | Published | Pending |
 
 ## DevOps Pipeline
 

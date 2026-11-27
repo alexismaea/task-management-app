@@ -21,6 +21,18 @@ class TaskManager:
     def view_tasks(self):
         return self.tasks.copy()
 
+    # Returns the total, completed, and pending task counts
+    def get_task_summary(self):
+        total = len(self.tasks)
+        completed = sum(1 for task in self.tasks if task.completed)
+        pending = total - completed
+
+        return {
+            "total": total,
+            "completed": completed,
+            "pending": pending
+        }
+
     # Finds a task using its ID
     def get_task(self, task_id):
         for task in self.tasks:

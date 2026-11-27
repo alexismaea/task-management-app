@@ -18,13 +18,20 @@ def display_tasks(manager):
 
     if not tasks:
         print("\nNo tasks available.")
-        return
+    else:
+        print("\n--- Your Tasks ---")
 
-    print("\n--- Your Tasks ---")
+        for task in tasks:
+            print(task)
+            print(f"    Description: {task.description}")
 
-    for task in tasks:
-        print(task)
-        print(f"    Description: {task.description}")
+    # Display the task summary
+    summary = manager.get_task_summary()
+
+    print("\n--- Task Summary ---")
+    print(f"Total Tasks: {summary['total']}")
+    print(f"Completed Tasks: {summary['completed']}")
+    print(f"Pending Tasks: {summary['pending']}")
 
 def main():
     manager = TaskManager()
