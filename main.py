@@ -30,7 +30,7 @@ def main():
     manager = TaskManager()
     storage = TaskStorage()
 
-    # Load previously saved tasks.
+    # Load previously saved tasks
     manager.tasks = storage.load_tasks()
 
     # Continue task IDs from the highest saved ID
