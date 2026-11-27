@@ -505,20 +505,25 @@ git push origin v1.0.0
 ```
 
 The updated application containing the Task Summary
-feature is planned for release as version 1.1.0.
+feature was successfully released as version 1.1.0.
 
 After committing the updated feature and verifying that
-the continuous integration workflow passes, the new
-release can be created using the following commands:
+the continuous integration workflow passed, the new
+release was created using the following commands:
 
 ```bash
-git tag -a v1.1.0 -m "Add Task Summary feature"
+git tag -a v1.1.0 50c018a -m "Add Task Summary feature"
 git push origin v1.1.0
 ```
 
-Pushing the version tag automatically triggers the deployment
-workflow without requiring a manual application build or
-manual executable upload.
+Pushing the v1.1.0 version tag successfully triggered both
+the continuous integration and automated deployment
+workflows.
+
+Continuous Integration #9 and Automated Deployment #2
+both completed successfully. GitHub Actions automatically
+generated and published the updated Windows executable
+under the v1.1.0 GitHub Release.
 
 ## Downloading the Released Application
 
@@ -543,9 +548,27 @@ The released executable was downloaded and manually tested
 to verify task creation, viewing, updating, completion,
 deletion, and persistent JSON storage.
 
-The updated version, `v1.1.0`, has been developed and
-locally verified and is pending automated deployment
-and release executable verification.
+The updated version, `v1.1.0`, was successfully developed,
+tested, built, and published using the automated
+deployment workflow.
+
+The released Windows executable was downloaded from
+GitHub Releases and manually tested using Windows
+PowerShell outside of the Python virtual environment.
+
+All seven manual verification scenarios passed, confirming
+that the released executable correctly supports task
+creation, viewing, updating, completion, deletion,
+summary statistics, and persistent JSON storage.
+
+The application was also closed and reopened to verify
+that previously saved tasks and their completion statuses
+were retained and that summary statistics were correctly
+recalculated from the saved data.
+
+These results confirmed that the automatically deployed
+application functions as expected without requiring
+an active Python development environment.
 
 ## Version History
 
@@ -565,7 +588,7 @@ and release executable verification.
 - Implemented automated deployment using GitHub Releases.
 - Published and manually verified the Windows executable.
 
-### Version 1.1.0 - Task Summary Feature (Pending Release)
+### Version 1.1.0 - Task Summary Feature
 
 - Added summary statistics for total, completed, and
   pending tasks.
@@ -581,7 +604,17 @@ and release executable verification.
   scenarios.
 - Preserved existing application functionality and
   JSON storage compatibility.
-- Pending automated deployment and release verification.
+- Successfully passed automated testing and coverage
+  verification through GitHub Actions.
+- Successfully generated the updated Windows executable
+  using the automated build workflow.
+- Successfully published version 1.1.0 through the
+  automated deployment workflow.
+- Downloaded and manually verified the released executable.
+- Successfully passed all seven manual verification
+  scenarios using the released Windows executable.
+- Verified persistent JSON storage after closing and
+  reopening the released application.
 
 ### Version Comparison
 
@@ -594,7 +627,11 @@ and release executable verification.
 | Total automated tests | 62 | 70 |
 | Statement coverage | 99.31% | 99.35% |
 | Minimum required coverage | 75% | 75% |
-| Release status | Published | Pending |
+| Automated testing | Yes | Yes |
+| Automated builds | Yes | Yes |
+| Automated deployment | Yes | Yes |
+| Released executable verified | Yes | Yes |
+| Release status | Published | Published |
 
 ## DevOps Pipeline
 
