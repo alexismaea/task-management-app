@@ -1,4 +1,3 @@
-
 # Task Management Application
 
 ## Project Overview
@@ -7,13 +6,15 @@ This project is a Python-based command-line Task Management
 Application developed for the CS 333 Final Project.
 
 The application allows users to manage tasks, view summary
-statistics, and store task information persistently using
-a JSON file.
+statistics and completion rates, and store task information
+persistently using JSON storage.
 
 The project demonstrates software testing and DevOps practices,
-including automated testing, Test-Driven Development (TDD),
+including Test-Driven Development (TDD), automated testing,
 code coverage, continuous integration, automated builds,
 and automated deployment.
+
+Current Version: v1.2.0
 
 ## Features
 
@@ -22,8 +23,9 @@ and automated deployment.
 - Update task titles and descriptions
 - Mark tasks as completed
 - Delete tasks
-- View a summary of total, completed, and pending tasks
-- Save and load tasks using JSON storage
+- View total, completed, and pending task counts
+- View the percentage of completed tasks
+- Save and load tasks using persistent JSON storage
 
 ## Technologies Used
 
@@ -34,7 +36,7 @@ and automated deployment.
 - GitHub - Centralized code repository
 - GitHub Actions - Automated testing, builds, and deployment
 - PyInstaller - Windows executable generation
-- GitHub Releases - Application release and distribution
+- GitHub Releases - Application distribution
 - JSON - Persistent task storage
 
 ## Project Structure
@@ -62,31 +64,25 @@ task-management-app/
 
 ### Application Files
 
-- `main.py` - Provides the command-line user interface and
-  connects the application components.
+- `main.py` - Provides the command-line user interface.
 - `task.py` - Defines the Task class and individual task operations.
-- `task_manager.py` - Manages task creation, retrieval, updates,
-  completion, deletion, and summary statistics.
-- `storage.py` - Handles saving and loading tasks using JSON storage.
+- `task_manager.py` - Manages tasks, summary statistics, and
+  completion rate calculations.
+- `storage.py` - Handles persistent JSON storage.
 - `requirements.txt` - Lists the required project dependencies.
 
 ### Testing Files
 
 - `test_task.py` - Unit tests for the Task class.
-- `test_task_manager.py` - Unit tests for the TaskManager class,
-  including task operations and summary statistics.
+- `test_task_manager.py` - Unit tests for the TaskManager class.
 - `test_storage.py` - Unit tests for the TaskStorage class.
-- `test_main.py` - Unit tests for the command-line interface,
-  including the display of task summary statistics.
-- `test_integration.py` - Integration tests that verify how
-  application components work together.
+- `test_main.py` - Unit tests for the command-line interface.
+- `test_integration.py` - Integration tests for application components.
 
 ### Workflow Files
 
-- `ci.yml` - Automates testing, coverage verification, and
-  application builds using GitHub Actions.
-- `release.yml` - Automates testing, executable generation,
-  and deployment through GitHub Releases.
+- `ci.yml` - Automates testing, coverage verification, and builds.
+- `release.yml` - Automates testing, builds, and deployment.
 
 ## Installation
 
@@ -97,7 +93,6 @@ git clone https://github.com/alexismaea/task-management-app.git
 cd task-management-app
 ```
 
-Access to the repository is required because it is private.
 
 Create a Python virtual environment:
 
@@ -119,7 +114,7 @@ python -m pip install -r requirements.txt
 
 ## Running the Application
 
-Run the application using the following command:
+Run the application:
 
 ```bash
 python main.py
@@ -140,21 +135,14 @@ The application provides the following menu:
 ```
 
 Task information is automatically saved to a local `tasks.json`
-file when tasks are added, updated, completed, or deleted.
+file and loaded when the application starts.
 
-Previously saved tasks are loaded when the application starts.
+### Task Summary and Completion Rate
 
-### Task Summary
+The application displays summary statistics and the percentage
+of completed tasks when viewing the task list.
 
-The Task Summary feature displays the total number of tasks,
-the number of completed tasks, and the number of pending tasks.
-
-The summary is displayed when viewing tasks and when the
-task list is displayed before updating, completing, or
-deleting a task.
-
-For example, selecting option 2 to view tasks may display
-the following output:
+Example output:
 
 ```text
 --- Your Tasks ---
@@ -169,35 +157,32 @@ the following output:
 Total Tasks: 3
 Completed Tasks: 1
 Pending Tasks: 2
+Completion Rate: 33.33%
 ```
 
-When no tasks are available, the application displays:
+The completion rate is calculated using the following formula:
 
 ```text
-No tasks available.
-
---- Task Summary ---
-Total Tasks: 0
-Completed Tasks: 0
-Pending Tasks: 0
+Completion Rate = (Completed Tasks / Total Tasks) * 100
 ```
 
-The summary statistics are calculated dynamically from the
-current task list. This ensures that the statistics reflect
-task creation, completion, and deletion without requiring
-additional information to be stored in the JSON file.
+When no tasks exist, the completion rate is 0.00%.
 
-## Running All Tests
+Summary statistics and completion rates are calculated dynamically
+from the current task list without modifying the existing JSON
+storage structure.
 
-Run all unit and integration tests:
+## Automated Testing
+
+The application uses pytest for unit and integration testing.
+
+### Running All Tests
 
 ```bash
 python -m pytest -v
 ```
 
-## Running Unit Tests
-
-Run the unit tests separately:
+### Running Unit Tests
 
 ```bash
 python -m pytest tests/test_task.py tests/test_task_manager.py tests/test_storage.py tests/test_main.py -v
@@ -205,22 +190,10 @@ python -m pytest tests/test_task.py tests/test_task_manager.py tests/test_storag
 
 The unit tests verify individual application components,
 including normal functionality, edge cases, invalid inputs,
-error handling, and task summary calculations.
+error handling, summary statistics, and completion rate
+calculations.
 
-The Task Summary unit tests verify the following scenarios:
-
-1. Calculating summary statistics when no tasks exist.
-2. Calculating summary statistics when all tasks are pending.
-3. Calculating summary statistics when all tasks are completed.
-4. Calculating summary statistics with mixed task statuses.
-5. Updating summary statistics after deleting a task.
-6. Updating summary statistics after completing a task.
-7. Displaying summary statistics when tasks exist.
-8. Displaying summary statistics when no tasks exist.
-
-## Running Integration Tests
-
-Run the integration tests separately:
+### Running Integration Tests
 
 ```bash
 python -m pytest tests/test_integration.py -v
@@ -233,216 +206,114 @@ The five integration tests verify the following scenarios:
 3. Completing a task and verifying that its status is saved.
 4. Deleting a task and verifying that it is removed from storage.
 5. Performing multiple task operations and verifying the final
-   application state after reloading the saved data.
+   application state after reloading saved data.
 
-## Measuring Code Coverage
+### Testing Results
 
-Run the unit tests and enforce the minimum required coverage
-of 75%:
+The following results were obtained after implementing
+version 1.2.0:
+
+| Test Category | Number of Tests | Result |
+|---|---:|---|
+| Task unit tests | 12 | Passed |
+| TaskManager unit tests | 31 | Passed |
+| TaskStorage unit tests | 10 | Passed |
+| Main application unit tests | 20 | Passed |
+| Total unit tests | 73 | Passed |
+| Integration tests | 5 | Passed |
+| Total automated tests | 78 | Passed |
+
+All 78 automated tests passed successfully.
+
+## Code Coverage
+
+Unit test coverage is measured using pytest-cov.
+
+Run the unit tests and enforce the minimum required
+coverage of 75%:
 
 ```bash
 python -m pytest tests/test_task.py tests/test_task_manager.py tests/test_storage.py tests/test_main.py --cov=task --cov=task_manager --cov=storage --cov=main --cov-report=term-missing --cov-report=html --cov-fail-under=75
 ```
 
-The coverage results are displayed in the terminal. An HTML
-coverage report is also generated in the `htmlcov` directory.
+An HTML coverage report is generated in the `htmlcov` directory
+and can be viewed by opening `htmlcov/index.html` in a browser.
 
-The HTML report can be viewed by opening `htmlcov/index.html`
-in a web browser.
-
-## Current Testing Results
-
-The following results were obtained after implementing and
-locally testing the Task Summary feature for version 1.1.0.
-
-| Test Category | Number of Tests | Result |
-|---|---:|---|
-| Task unit tests | 12 | Passed |
-| TaskManager unit tests | 25 | Passed |
-| TaskStorage unit tests | 10 | Passed |
-| Main application unit tests | 18 | Passed |
-| Total unit tests | 65 | Passed |
-| Integration tests | 5 | Passed |
-| Total automated tests | 70 | Passed |
-
-All 70 automated tests passed successfully, including the
-eight new unit tests introduced for the Task Summary feature.
-
-All 62 original automated tests also continued to pass,
-demonstrating that no regressions were detected by the
-existing test suite.
-
-### Code Coverage Results
+### Coverage Results
 
 | Application File | Statements | Missed | Statement Coverage |
 |---|---:|---:|---:|
-| main.py | 73 | 1 | 99% |
+| main.py | 74 | 1 | 99% |
 | storage.py | 16 | 0 | 100% |
 | task.py | 21 | 0 | 100% |
-| task_manager.py | 44 | 0 | 100% |
-| Total | 154 | 1 | 99.35% |
+| task_manager.py | 45 | 0 | 100% |
+| Total | 156 | 1 | 99.36% |
 
-| Coverage Requirement | Percentage |
-|---|---:|
-| Required minimum coverage | 75% |
-| Achieved unit test coverage | 99.35% |
+- Required minimum unit test coverage: 75%
+- Achieved unit test coverage: 99.36%
 
 The application exceeds the minimum required unit test
-coverage of 75%.
-
-The only uncovered statement is line 111 in `main.py`,
-which is the direct application entry point. The main
-function is tested separately through the unit tests.
-
-An additional nine executable statements were introduced
-with the Task Summary feature, and all nine statements
-are covered by the updated unit test suite.
+coverage by 24.36 percentage points.
 
 ## Test-Driven Development
 
-Test-Driven Development (TDD) was used to implement the
-Task Summary feature for version 1.1.0.
+Test-Driven Development (TDD) was used to introduce the
+Task Summary and Completion Rate features.
 
-The development process followed the Red-Green-Refactor
-cycle.
+The development process followed the Red-Green-Refactor cycle:
 
-### Red Phase
+1. Red - Introduce tests for the expected feature behavior
+   before enabling its implementation.
+2. Green - Implement the functionality required to pass
+   the new tests.
+3. Refactor - Review the implementation for readability,
+   maintainability, and separation of concerns.
 
-Eight new unit tests were written before implementing
-the Task Summary feature.
+Eight unit tests were introduced for each feature, including
+six TaskManager tests and two command-line interface tests.
 
-Six tests were added to `test_task_manager.py` to verify
-the calculation of summary statistics.
-
-Two tests were added to `test_main.py` to verify the
-display of summary statistics in the command-line interface.
-
-The new tests initially failed because the summary
-calculation and display functionality had not yet been
-implemented.
-
-The initial test results were:
-
-```text
-8 failed, 62 passed
-```
-
-All original tests continued to pass.
-
-### Green Phase
-
-The `get_task_summary()` method was implemented in
-`task_manager.py` to calculate the total, completed,
-and pending task counts.
-
-The `display_tasks()` function in `main.py` was updated
-to display the summary statistics, including when the
-task list is empty.
-
-After implementing the feature, the entire automated
-test suite was executed again.
-
-The updated test results were:
-
-```text
-70 passed
-```
-
-All eight new tests and all 62 original tests passed.
-
-Unit test statement coverage also increased from 99.31%
-to 99.35%.
-
-### Refactor Phase
-
-The implementation was reviewed for readability,
-maintainability, efficiency, and separation of concerns.
-
-The summary calculation was kept within the TaskManager
-class, while the command-line interface remained
-responsible for displaying the results.
-
-The implementation calculates the total number of tasks,
-counts completed tasks, and determines the number of
-pending tasks by subtracting the completed count from
-the total count.
-
-This avoids maintaining unnecessary separate counters
-or modifying the existing JSON storage structure.
-
-No additional refactoring was necessary after reviewing
-the implementation.
-
-### TDD Results
-
-| Development Phase | Passed Tests | Failed Tests |
+| Development Stage | Passing Tests | Unit Test Coverage |
 |---|---:|---:|
-| Before adding new tests | 62 | 0 |
-| Red phase | 62 | 8 |
-| Green phase | 70 | 0 |
-| Refactor review | 70 | 0 |
+| Initial application (v1.0.0) | 62 | 99.31% |
+| Task Summary (v1.1.0) | 70 | 99.35% |
+| Completion Rate (v1.2.0) | 78 | 99.36% |
 
-This process demonstrated how automated tests can guide
-the implementation of new functionality while protecting
-existing application behavior.
-
-## Manual Verification
-
-After completing automated testing, the Task Summary
-feature was manually verified through the command-line
-interface.
-
-Manual testing was performed in a separate temporary
-directory to avoid modifying existing application data.
-
-The following scenarios were successfully verified:
-
-| Testing Scenario | Total Tasks | Completed | Pending | Result |
-|---|---:|---:|---:|---|
-| View an empty task list | 0 | 0 | 0 | Passed |
-| Add three tasks | 3 | 0 | 3 | Passed |
-| Complete a task | 3 | 1 | 2 | Passed |
-| Update a task | 3 | 1 | 2 | Passed |
-| Delete a pending task | 2 | 1 | 1 | Passed |
-| Restart the application | 2 | 1 | 1 | Passed |
-| Delete a completed task | 1 | 0 | 1 | Passed |
-
-All seven manual verification scenarios passed.
-
-The results confirmed that summary statistics are
-updated correctly after task operations and recalculated
-from persistent JSON data when the application restarts.
+All previously existing tests continued to pass after each
+feature was implemented.
 
 ## Continuous Integration
 
 Continuous integration is implemented using GitHub Actions
-through the `.github/workflows/ci.yml` workflow.
+through `.github/workflows/ci.yml`.
 
 The workflow automatically runs when changes are pushed to
 the repository or when pull requests target the main branch.
 
-The continuous integration workflow performs the following steps:
+The workflow performs the following steps:
 
 1. Checks out the repository.
-2. Sets up the Python environment.
-3. Installs the required dependencies.
-4. Runs the unit tests.
-5. Enforces the minimum code coverage requirement of 75%.
-6. Runs the integration tests.
-7. Uploads the HTML coverage report as a workflow artifact.
-8. Builds the application using PyInstaller.
-9. Uploads the executable as a workflow artifact.
+2. Sets up Python and installs the required dependencies.
+3. Runs the unit tests.
+4. Enforces the minimum code coverage requirement of 75%.
+5. Runs the integration tests.
+6. Uploads the HTML coverage report.
+7. Builds the Windows executable using PyInstaller.
+8. Uploads the executable as a workflow artifact.
 
 The build job only runs after the automated testing job
 completes successfully.
 
+The workflow produces two artifacts:
+
+- `TaskManagementApp-Windows` - Generated Windows executable.
+- `coverage-report` - HTML unit test coverage report.
+
 ## Automated Builds
 
-PyInstaller is used to package the Python application into
-a standalone Windows executable.
+PyInstaller packages the Python application into a standalone
+Windows executable.
 
-The application can also be built locally using the
-following command:
+The application can also be built locally:
 
 ```bash
 python -m PyInstaller --onefile --name TaskManagementApp main.py
@@ -454,76 +325,66 @@ The generated executable is located at:
 dist/TaskManagementApp.exe
 ```
 
-GitHub Actions automatically builds and uploads the executable
-after all required tests and coverage checks pass.
-
-The standalone executable allows Windows users to run the
-application without installing Python or the project dependencies.
+The executable allows Windows users to run the application
+without installing Python or the project dependencies.
 
 ## Build Failure Prevention
 
 An intentional failing unit test was created on a separate
-branch named `ci-failure-demo` to demonstrate that the
-continuous integration workflow prevents application builds
-when automated tests fail.
+branch named `ci-failure-demo`.
 
-The intentional test incorrectly expected a newly created
-task to have a completed status of True.
+The test incorrectly expected a newly created task to have
+a completed status of True.
 
 When the test was pushed to GitHub, the automated testing
 job failed and the build job was skipped.
 
-This demonstrated that the continuous integration pipeline
-prevents an application build from proceeding when a test fails.
+This demonstrated that the continuous integration workflow
+prevents application builds when automated tests fail.
 
-The intentional failing test was kept separate from the
-main branch, which continues to contain the passing test suite.
+The intentional failing test remains separate from the
+main branch.
 
 ## Automated Deployment
 
 Automated deployment is implemented using GitHub Actions
-through the `.github/workflows/release.yml` workflow.
+through `.github/workflows/release.yml`.
 
-The deployment workflow is triggered when a version tag,
-such as `v1.0.0` or `v1.1.0`, is pushed to GitHub.
+The deployment workflow is triggered when a version tag
+is pushed to GitHub.
 
-The deployment workflow automatically:
+The workflow automatically:
 
 1. Checks out the tagged version of the repository.
 2. Sets up Python and installs the required dependencies.
-3. Runs the automated tests and verifies code coverage.
+3. Runs automated tests and verifies code coverage.
 4. Builds the Windows executable using PyInstaller.
 5. Creates a versioned GitHub Release.
-6. Uploads the executable to the GitHub Release.
+6. Uploads the executable to the release.
 
-For example, the initial application release was created
-using the following commands:
-
-```bash
-git tag -a v1.0.0 -m "Initial release of Task Management Application"
-git push origin v1.0.0
-```
-
-The updated application containing the Task Summary
-feature was successfully released as version 1.1.0.
-
-After committing the updated feature and verifying that
-the continuous integration workflow passed, the new
-release was created using the following commands:
+For example, version 1.2.0 was deployed using the following
+commands:
 
 ```bash
-git tag -a v1.1.0 50c018a -m "Add Task Summary feature"
-git push origin v1.1.0
+git tag -a v1.2.0 -m "Add Completion Rate feature"
+git push origin v1.2.0
 ```
 
-Pushing the v1.1.0 version tag successfully triggered both
-the continuous integration and automated deployment
-workflows.
+Pushing the version tag initiates the automated deployment
+process without requiring manual executable generation,
+release creation, or artifact uploads.
 
-Continuous Integration #9 and Automated Deployment #2
-both completed successfully. GitHub Actions automatically
-generated and published the updated Windows executable
-under the v1.1.0 GitHub Release.
+### Latest Workflow Results
+
+| Workflow | Branch or Tag | Result |
+|---|---|---|
+| Continuous Integration #11 | main | Success |
+| Continuous Integration #12 | v1.2.0 | Success |
+| Automated Deployment #3 | v1.2.0 | Success |
+
+All three workflows successfully processed commit `4a88396`,
+which contains the Completion Rate feature and its automated
+tests.
 
 ## Downloading the Released Application
 
@@ -531,115 +392,92 @@ The application is available through GitHub Releases:
 
 https://github.com/alexismaea/task-management-app/releases
 
-Access to the private repository is required to download
-the released application.
+Access to the private repository is required.
 
 To download and run the application:
 
-1. Navigate to the Releases section of the GitHub repository.
+1. Navigate to the Releases section of the repository.
 2. Select the latest application release.
 3. Download `TaskManagementApp.exe` from the Assets section.
-4. Run the downloaded executable.
+4. Place the executable in a writable directory.
+5. Run the downloaded executable.
 
-The initial release, `v1.0.0`, was successfully generated
-and published using the automated deployment workflow.
+The application stores task information in a local `tasks.json`
+file in its working directory.
 
-The released executable was downloaded and manually tested
-to verify task creation, viewing, updating, completion,
-deletion, and persistent JSON storage.
+## Manual Verification
 
-The updated version, `v1.1.0`, was successfully developed,
-tested, built, and published using the automated
-deployment workflow.
+The released v1.2.0 Windows executable was manually tested
+during the narrated Final Project Demonstration.
 
-The released Windows executable was downloaded from
-GitHub Releases and manually tested using Windows
-PowerShell outside of the Python virtual environment.
+| Testing Scenario | Total Tasks | Completed | Pending | Completion Rate | Result |
+|---|---:|---:|---:|---:|---|
+| View an empty task list | 0 | 0 | 0 | 0.00% | Passed |
+| Add three tasks | 3 | 0 | 3 | 0.00% | Passed |
+| Complete a task | 3 | 1 | 2 | 33.33% | Passed |
+| Update a task | 3 | 1 | 2 | 33.33% | Passed |
+| Delete a pending task | 2 | 1 | 1 | 50.00% | Passed |
+| Restart the application | 2 | 1 | 1 | 50.00% | Passed |
+| Complete the remaining task | 2 | 2 | 0 | 100.00% | Passed |
 
-All seven manual verification scenarios passed, confirming
-that the released executable correctly supports task
-creation, viewing, updating, completion, deletion,
-summary statistics, and persistent JSON storage.
+All seven manual verification scenarios passed.
 
-The application was also closed and reopened to verify
-that previously saved tasks and their completion statuses
-were retained and that summary statistics were correctly
-recalculated from the saved data.
-
-These results confirmed that the automatically deployed
-application functions as expected without requiring
-an active Python development environment.
+The results confirmed that the Completion Rate feature,
+existing task management functionality, and persistent
+JSON storage function correctly in the released application.
 
 ## Version History
 
 ### Version 1.0.0 - Initial Release
 
-- Implemented the core Task Management Application.
-- Added task creation, viewing, updating, completion,
-  and deletion.
+- Implemented core task management functionality.
 - Implemented persistent JSON storage.
 - Created 57 unit tests and five integration tests.
-- Successfully passed all 62 automated tests.
-- Achieved 99.31% unit test statement coverage.
-- Implemented continuous integration using GitHub Actions.
-- Implemented automated builds using PyInstaller.
-- Demonstrated build failure prevention using an
-  intentional failing unit test.
-- Implemented automated deployment using GitHub Releases.
+- Achieved 99.31% unit test coverage.
+- Implemented automated testing, builds, and deployment.
 - Published and manually verified the Windows executable.
 
 ### Version 1.1.0 - Task Summary Feature
 
-- Added summary statistics for total, completed, and
-  pending tasks.
-- Implemented the Task Summary feature using
-  Test-Driven Development.
-- Added six TaskManager unit tests.
-- Added two command-line interface unit tests.
-- Increased the total number of unit tests from 57 to 65.
-- Retained all five integration tests.
-- Successfully passed all 70 automated tests locally.
-- Increased unit test statement coverage to 99.35%.
-- Successfully completed all seven manual verification
-  scenarios.
-- Preserved existing application functionality and
-  JSON storage compatibility.
-- Successfully passed automated testing and coverage
-  verification through GitHub Actions.
-- Successfully generated the updated Windows executable
-  using the automated build workflow.
-- Successfully published version 1.1.0 through the
-  automated deployment workflow.
-- Downloaded and manually verified the released executable.
-- Successfully passed all seven manual verification
-  scenarios using the released Windows executable.
-- Verified persistent JSON storage after closing and
-  reopening the released application.
+- Added total, completed, and pending task counts.
+- Added eight unit tests using Test-Driven Development.
+- Increased unit test coverage to 99.35%.
+- Passed all 70 automated tests.
+- Automatically deployed and manually verified the
+  updated executable.
+
+### Version 1.2.0 - Completion Rate Feature
+
+- Added the percentage of completed tasks.
+- Formatted completion rates using two decimal places.
+- Handled empty task lists to prevent division by zero.
+- Added eight additional unit tests.
+- Increased unit test coverage to 99.36%.
+- Passed all 78 automated tests.
+- Successfully completed automated testing, builds,
+  and deployment.
+- Passed all seven manual verification scenarios.
+- Demonstrated the complete DevOps lifecycle during
+  the narrated Final Project Demonstration.
 
 ### Version Comparison
 
-| Metric | Version 1.0.0 | Version 1.1.0 |
-|---|---:|---:|
-| Menu options | 6 | 6 |
-| Task Summary feature | No | Yes |
-| Unit tests | 57 | 65 |
-| Integration tests | 5 | 5 |
-| Total automated tests | 62 | 70 |
-| Statement coverage | 99.31% | 99.35% |
-| Minimum required coverage | 75% | 75% |
-| Automated testing | Yes | Yes |
-| Automated builds | Yes | Yes |
-| Automated deployment | Yes | Yes |
-| Released executable verified | Yes | Yes |
-| Release status | Published | Published |
+| Metric | v1.0.0 | v1.1.0 | v1.2.0 |
+|---|---:|---:|---:|
+| Task Summary | No | Yes | Yes |
+| Completion Rate | No | No | Yes |
+| Unit tests | 57 | 65 | 73 |
+| Integration tests | 5 | 5 | 5 |
+| Total passing tests | 62 | 70 | 78 |
+| Unit test coverage | 99.31% | 99.35% | 99.36% |
+| Automated testing | Yes | Yes | Yes |
+| Automated builds | Yes | Yes | Yes |
+| Automated deployment | Yes | Yes | Yes |
+| Released executable verified | Yes | Yes | Yes |
 
 ## DevOps Pipeline
 
-The completed DevOps pipeline combines version control,
-automated testing, continuous integration, automated builds,
-and automated deployment.
-
-The continuous integration process follows this sequence:
+### Continuous Integration
 
 ```text
 Code Change
@@ -659,7 +497,10 @@ Automated Build using PyInstaller
 Executable Artifact
 ```
 
-The automated deployment process follows this sequence:
+If automated testing or coverage verification fails,
+the build job is skipped.
+
+### Automated Deployment
 
 ```text
 Create and Push Version Tag
@@ -675,7 +516,6 @@ GitHub Release
 Downloadable Windows Executable
 ```
 
-This pipeline improves software quality by automatically
-verifying code changes, preventing builds when tests fail,
-and simplifying the process of distributing updated
-application versions.
+The completed pipeline improves software quality by automatically
+verifying code changes, preventing builds when tests fail, and
+simplifying the distribution of updated application versions.
