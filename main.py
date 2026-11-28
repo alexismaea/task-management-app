@@ -32,6 +32,7 @@ def display_tasks(manager):
     print(f"Total Tasks: {summary['total']}")
     print(f"Completed Tasks: {summary['completed']}")
     print(f"Pending Tasks: {summary['pending']}")
+    print(f"Completion Rate: {summary['completion_rate']:.2f}%")
 
 def main():
     manager = TaskManager()

@@ -264,3 +264,35 @@ def test_display_tasks_empty_summary(capsys):
     assert "Total Tasks: 0" in output
     assert "Completed Tasks: 0" in output
     assert "Pending Tasks: 0" in output
+
+
+# ==========================================================
+# Completion Rate Display Tests - Version 1.2.0
+# ==========================================================
+
+def test_display_completion_rate(capsys):
+    # Test displaying the completion rate with existing tasks
+    manager = TaskManager()
+    manager.add_task("Study", "Review notes")
+    manager.add_task("Homework", "Finish assignment")
+    manager.add_task("Laundry", "Wash clothes")
+
+    manager.complete_task(2)
+
+    display_tasks(manager)
+
+    output = capsys.readouterr().out
+
+    assert "Completion Rate: 33.33%" in output
+
+
+def test_display_empty_completion_rate(capsys):
+    # Test displaying the completion rate when no tasks exist
+    manager = TaskManager()
+
+    display_tasks(manager)
+
+    output = capsys.readouterr().out
+
+    assert "No tasks available." in output
+    assert "Completion Rate: 0.00%" in output

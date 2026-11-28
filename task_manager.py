@@ -27,10 +27,14 @@ class TaskManager:
         completed = sum(1 for task in self.tasks if task.completed)
         pending = total - completed
 
+        # Calculate the percentage of completed tasks
+        completion_rate = (completed / total * 100) if total > 0 else 0.0
+
         return {
             "total": total,
             "completed": completed,
-            "pending": pending
+            "pending": pending,
+            "completion_rate": completion_rate
         }
 
     # Finds a task using its ID

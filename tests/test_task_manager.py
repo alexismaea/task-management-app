@@ -269,3 +269,96 @@ def test_task_summary_after_completion():
     assert summary_after["total"] == 2
     assert summary_after["completed"] == 1
     assert summary_after["pending"] == 1
+
+
+# ==========================================================
+# Completion Rate Unit Tests - Version 1.2.0
+# ==========================================================
+
+def test_completion_rate_empty():
+    # Test the completion rate when no tasks exist
+    manager = TaskManager()
+
+    summary = manager.get_task_summary()
+
+    assert summary["completion_rate"] == 0.0
+
+
+def test_completion_rate_all_pending():
+    # Test the completion rate when all tasks are pending
+    manager = TaskManager()
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    summary = manager.get_task_summary()
+
+    assert summary["completion_rate"] == 0.0
+
+
+def test_completion_rate_all_completed():
+    # Test the completion rate when all tasks are completed
+    manager = TaskManager()
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(1)
+    manager.complete_task(2)
+    manager.complete_task(3)
+
+    summary = manager.get_task_summary()
+
+    assert summary["completion_rate"] == 100.0
+
+
+def test_completion_rate_mixed_statuses():
+    # Test the completion rate with mixed task statuses
+    manager = TaskManager()
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(2)
+
+    summary = manager.get_task_summary()
+
+    assert summary["completion_rate"] == pytest.approx(100 / 3)
+
+
+def test_completion_rate_after_completion():
+    # Test that the completion rate changes after completing a task
+    manager = TaskManager()
+    manager.add_task("Study")
+    manager.add_task("Homework")
+
+    summary_before = manager.get_task_summary()
+    assert summary_before["completion_rate"] == 0.0
+
+    manager.complete_task(1)
+
+    summary_after = manager.get_task_summary()
+    assert summary_after["completion_rate"] == 50.0
+
+
+def test_completion_rate_after_deletion():
+    # Test that the completion rate changes after deleting a task
+    manager = TaskManager()
+    manager.add_task("Study")
+    manager.add_task("Homework")
+    manager.add_task("Laundry")
+
+    manager.complete_task(1)
+
+    summary_before = manager.get_task_summary()
+    assert summary_before["completion_rate"] == pytest.approx(100 / 3)
+
+    manager.delete_task(3)
+
+    summary_after = manager.get_task_summary()
+    assert summary_after["completion_rate"] == 50.0
+
+    manager.delete_task(1)
+
+    final_summary = manager.get_task_summary()
+    assert final_summary["completion_rate"] == 0.0
